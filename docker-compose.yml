@@ -1,0 +1,22 @@
+services:
+  redis:
+    image: redis:7.4-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      REDIS_URL: redis://redis:6379
+      FX_API_KEYS: ${FX_API_KEYS:-}
+      RUST_LOG: ${RUST_LOG:-info,tower_http=debug}
+    ports:
+      - "${HTTP_HOST_PORT:-8080}:8080"
